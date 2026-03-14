@@ -1,0 +1,69 @@
+# Enable URL rewriting
+RewriteEngine On
+
+# Handle root URL
+RewriteRule ^$ public/index.php [L]
+
+# Handle requests to existing files/directories directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Redirect /public/ prefixed URLs to clean URLs
+RewriteRule ^public/(.+)$ /$1 [R=301,L]
+
+# Allow direct access to admin and specific PHP files
+RewriteRule ^(admin/.+\.php)$ - [L]
+
+# Clean URLs for admin pages - Remove .php extensions
+RewriteCond %{REQUEST_URI} ^/admin/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !\.php$
+RewriteRule ^admin/(.+)$ admin/$1.php [L]
+
+# Clean URLs for frontend pages - Remove .php extensions
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !\.php$
+RewriteCond %{DOCUMENT_ROOT}/public/%{REQUEST_URI}.php -f
+RewriteRule ^(.*)$ public/$1.php [L]
+
+# Redirect URLs with .php extension to clean URLs (exclude error pages)
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^.]+)\.php [NC]
+RewriteCond %{REQUEST_URI} !^/public/404\.php$ [NC]
+RewriteCond %{REQUEST_URI} !^/public/403\.php$ [NC]
+RewriteCond %{REQUEST_URI} !^/public/500\.php$ [NC]
+RewriteRule ^ %1 [R=301,L]
+
+# Default index files
+DirectoryIndex index.php index.html
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-Frame-Options DENY
+    Header always set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# PHP settings (if allowed)
+<IfModule mod_php7.c>
+    php_flag display_errors Off
+    php_value max_execution_time 1800
+    php_value memory_limit 1024M
+    php_value upload_max_filesize 2048M
+    php_value post_max_size 2048M
+</IfModule>
+
+<IfModule mod_php8.c>
+    php_flag display_errors Off
+    php_value max_execution_time 1800
+    php_value memory_limit 1024M
+    php_value upload_max_filesize 2048M
+    php_value post_max_size 2048M
+</IfModule>
+
+# Error pages
+ErrorDocument 404 /public/404.php
+ErrorDocument 403 /public/403.php
+ErrorDocument 500 /public/500.php

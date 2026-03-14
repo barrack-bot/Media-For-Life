@@ -1,0 +1,14 @@
+# Prevent direct access to uploaded files
+<FilesMatch "\.(php|php3|php4|php5|phtml)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Allow access to media files
+<FilesMatch "\.(mp3|wav|ogg|m4a|jpg|jpeg|png|gif|webp)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
+
+# Disable directory listing
+Options -Indexes
